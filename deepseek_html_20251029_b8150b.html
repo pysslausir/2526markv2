@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生成绩管理系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4e73df;
+            --success: #1cc88a;
+            --danger: #e74a3b;
+            --warning: #f6c23e;
+            --light: #f8f9fc;
+            --dark: #5a5c69;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .character {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: var(--dark);
+            font-size: 24px;
+        }
+        
+        .lang-toggle {
+            display: flex;
+            background: #f0f0f0;
+            border-radius: 20px;
+            padding: 5px;
+            position: relative;
+        }
+        
+        .lang-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 15px;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            color: white;
+        }
+        
+        .lang-slider {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 50%;
+            height: calc(100% - 10px);
+            background: var(--primary);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .lang-simp .lang-slider {
+            transform: translateX(0);
+        }
+        
+        .lang-trad .lang-slider {
+            transform: translateX(100%);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(78, 115, 223, 0.2);
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2e59d9;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #17a673;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #d52a1a;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #2e59d9 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin-top: 15px;
+        }
+        
+        .sort-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .sort-btn {
+            background: #f8f9fc;
+            color: #555;
+            border: 1px solid #ddd;
+        }
+        
+        .sort-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #f8f9fc;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        th:hover {
+            background: #e9ecef;
+        }
+        
+        .passed {
+            background: rgba(28, 200, 138, 0.1);
+        }
+        
+        .failed {
+            background: rgba(231, 74, 59, 0.1);
+        }
+        
+        .subject-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .subject-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .subject-item:last-child {
+            border-bottom: none;
+        }
+        
+        .delete-subject {
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-character {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #777;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-area">
+                <div class="character">📚</div>
+                <h1 id="app-title">学生成绩管理系统</h1>
+            </div>
+            <div class="lang-toggle lang-simp" id="langToggle">
+                <div class="lang-slider"></div>
+                <button class="lang-btn active" data-lang="simp">简体中文</button>
+                <button class="lang-btn" data-lang="trad">繁體中文</button>
+            </div>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2><span>📝</span> <span id="add-score-title">添加学生成绩</span></h2>
+                <div class="form-group">
+                    <label for="studentName" id="name-label">学生姓名</label>
+                    <input type="text" id="studentName" placeholder="输入学生姓名">
+                </div>
+                <div class="form-group">
+                    <label for="studentId" id="id-label">学号</label>
+                    <select id="studentId"></select>
+                </div>
+                <div class="form-group">
+                    <label for="subject" id="subject-label">科目</label>
+                    <select id="subject"></select>
+                </div>
+                <div class="form-group">
+                    <label for="score" id="score-label">分数</label>
+                    <input type="number" id="score" placeholder="输入分数">
+                </div>
+                <div class="form-group">
+                    <label for="passingScore" id="passing-label">合格分数</label>
+                    <input type="number" id="passingScore" value="60" placeholder="设置合格分数">
+                </div>
+                <button id="addBtn"><span>➕</span> <span id="add-btn-text">添加成绩</span></button>
+            </div>
+            
+            <div class="card">
+                <h2><span>📚</span> <span id="subject-mgmt-title">科目管理</span></h2>
+                <div class="form-group">
+                    <label for="newSubjectName" id="new-subject-label">新科目名称</label>
+                    <input type="text" id="newSubjectName" placeholder="输入科目名称">
+                </div>
+                <div class="form-group">
+                    <label for="newSubjectMaxScore" id="max-score-label">科目满分</label>
+                    <input type="number" id="newSubjectMaxScore" value="100" placeholder="设置满分">
+                </div>
+                <button id="addSubjectBtn"><span>➕</span> <span id="add-subject-btn-text">添加科目</span></button>
+                
+                <div class="subject-list" id="subjectList"></div>
+            </div>
+            
+            <div class="card">
+                <h2><span>📊</span> <span id="stats-title">统计信息</span></h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label" id="total-label">总人数</div>
+                        <div class="stat-value" id="totalStudents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label" id="passed-label">合格人数</div>
+                        <div class="stat-value" id="passedStudents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label" id="rate-label">合格率</div>
+                        <div class="stat-value" id="passRate">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label" id="average-label">平均分</div>
+                        <div class="stat-value" id="averageScore">0</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><span>📋</span> <span id="score-list-title">成绩列表</span></h2>
+                <div class="sort-options">
+                    <button class="sort-btn active" data-sort="score-desc"><span>🔽</span> <span id="sort-score-desc">按分数降序</span></button>
+                    <button class="sort-btn" data-sort="score-asc"><span>🔼</span> <span id="sort-score-asc">按分数升序</span></button>
+                    <button class="sort-btn" data-sort="id"><span>🔢</span> <span id="sort-id">按学号</span></button>
+                    <button class="sort-btn" data-sort="name"><span>👤</span> <span id="sort-name">按姓名</span></button>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="exportBtn" class="btn-success"><span>📥</span> <span id="export-btn-text">导出CSV</span></button>
+                    <button id="clearBtn" class="btn-danger"><span>🗑️</span> <span id="clear-btn-text">清空数据</span></button>
+                </div>
+                
+                <table id="scoreTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="name"><span id="name-header">姓名</span> <span>🔽</span></th>
+                            <th data-sort="id"><span id="id-header">学号</span> <span>🔽</span></th>
+                            <th data-sort="subject"><span id="subject-header">科目</span> <span>🔽</span></th>
+                            <th data-sort="score"><span id="score-header">分数</span> <span>🔽</span></th>
+                            <th><span id="max-score-header">满分</span></th>
+                            <th><span id="status-header">状态</span></th>
+                            <th><span id="action-header">操作</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="scoreTableBody"></tbody>
+                </table>
+                
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-character">😴</div>
+                    <h3 id="empty-title">暂无成绩数据</h3>
+                    <p id="empty-desc">请添加学生成绩以查看列表</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p id="footer-text">学生成绩管理系统 © 2023 - 专为教育工作者设计</p>
+        </footer>
+    </div>
+
+    <script>
+        // 简繁中文文本
+        const translations = {
+            simp: {
+                appTitle: "学生成绩管理系统",
+                addScoreTitle: "添加学生成绩",
+                nameLabel: "学生姓名",
+                idLabel: "学号",
+                subjectLabel: "科目",
+                scoreLabel: "分数",
+                passingLabel: "合格分数",
+                addBtnText: "添加成绩",
+                subjectMgmtTitle: "科目管理",
+                newSubjectLabel: "新科目名称",
+                maxScoreLabel: "科目满分",
+                addSubjectBtnText: "添加科目",
+                statsTitle: "统计信息",
+                totalLabel: "总人数",
+                passedLabel: "合格人数",
+                rateLabel: "合格率",
+                averageLabel: "平均分",
+                scoreListTitle: "成绩列表",
+                sortScoreDesc: "按分数降序",
+                sortScoreAsc: "按分数升序",
+                sortId: "按学号",
+                sortName: "按姓名",
+                exportBtnText: "导出CSV",
+                clearBtnText: "清空数据",
+                nameHeader: "姓名",
+                idHeader: "学号",
+                subjectHeader: "科目",
+                scoreHeader: "分数",
+                maxScoreHeader: "满分",
+                statusHeader: "状态",
+                actionHeader: "操作",
+                passed: "合格",
+                failed: "不合格",
+                delete: "删除",
+                emptyTitle: "暂无成绩数据",
+                emptyDesc: "请添加学生成绩以查看列表",
+                footerText: "学生成绩管理系统 © 2023 - 专为教育工作者设计",
+                selectId: "请选择学号",
+                noSubjects: "暂无科目",
+                confirmDeleteSubject: "确定要删除科目",
+                confirmDeleteGrade: "确定要删除这条成绩记录吗？",
+                confirmClearData: "确定要清空所有成绩数据吗？此操作不可撤销！",
+                completeInfo: "请填写完整的学生信息！",
+                idUsed: "该学号已被使用，请选择其他学号！",
+                subjectNotExist: "科目不存在，请先添加该科目！",
+                validSubject: "请填写有效的科目名称和满分！",
+                subjectExists: "该科目已存在！",
+                noDataExport: "没有数据可导出！",
+                scoreDistribution: "成绩分布"
+            },
+            trad: {
+                appTitle: "學生成績管理系統",
+                addScoreTitle: "添加學生成績",
+                nameLabel: "學生姓名",
+                idLabel: "學號",
+                subjectLabel: "科目",
+                scoreLabel: "分數",
+                passingLabel: "合格分數",
+                addBtnText: "添加成績",
+                subjectMgmtTitle: "科目管理",
+                newSubjectLabel: "新科目名稱",
+                maxScoreLabel: "科目滿分",
+                addSubjectBtnText: "添加科目",
+                statsTitle: "統計信息",
+                totalLabel: "總人數",
+                passedLabel: "合格人數",
+                rateLabel: "合格率",
+                averageLabel: "平均分",
+                scoreListTitle: "成績列表",
+                sortScoreDesc: "按分數降序",
+                sortScoreAsc: "按分數升序",
+                sortId: "按學號",
+                sortName: "按姓名",
+                exportBtnText: "導出CSV",
+                clearBtnText: "清空數據",
+                nameHeader: "姓名",
+                idHeader: "學號",
+                subjectHeader: "科目",
+                scoreHeader: "分數",
+                maxScoreHeader: "滿分",
+                statusHeader: "狀態",
+                actionHeader: "操作",
+                passed: "合格",
+                failed: "不合格",
+                delete: "刪除",
+                emptyTitle: "暫無成績數據",
+                emptyDesc: "請添加學生成績以查看列表",
+                footerText: "學生成績管理系統 © 2023 - 專為教育工作者設計",
+                selectId: "請選擇學號",
+                noSubjects: "暫無科目",
+                confirmDeleteSubject: "確定要刪除科目",
+                confirmDeleteGrade: "確定要刪除這條成績記錄嗎？",
+                confirmClearData: "確定要清空所有成績數據嗎？此操作不可撤銷！",
+                completeInfo: "請填寫完整的學生信息！",
+                idUsed: "該學號已被使用，請選擇其他學號！",
+                subjectNotExist: "科目不存在，請先添加該科目！",
+                validSubject: "請填寫有效的科目名稱和滿分！",
+                subjectExists: "該科目已存在！",
+                noDataExport: "沒有數據可導出！",
+                scoreDistribution: "成績分佈"
+            }
+        };
+        
+        // 当前语言
+        let currentLang = 'simp';
+        
+        // 存储成绩数据的数组
+        let scores = [];
+        
+        // 存储科目数据的数组
+        let subjects = [
+            { name: "语文", maxScore: 100 },
+            { name: "数学", maxScore: 100 },
+            { name: "英语", maxScore: 100 }
+        ];
+        
+        // 存储已使用的学号
+        let usedStudentIds = new Set();
+        
+        // 当前排序方式
+        let currentSort = 'score-desc';
+        
+        // DOM元素
+        const studentNameInput = document.getElementById('studentName');
+        const studentIdSelect = document.getElementById('studentId');
+        const subjectSelect = document.getElementById('subject');
+        const scoreInput = document.getElementById('score');
+        const passingScoreInput = document.getElementById('passingScore');
+        const addBtn = document.getElementById('addBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const scoreTableBody = document.getElementById('scoreTableBody');
+        const totalStudentsEl = document.getElementById('totalStudents');
+        const passedStudentsEl = document.getElementById('passedStudents');
+        const passRateEl = document.getElementById('passRate');
+        const averageScoreEl = document.getElementById('averageScore');
+        const newSubjectNameInput = document.getElementById('newSubjectName');
+        const newSubjectMaxScoreInput = document.getElementById('newSubjectMaxScore');
+        const addSubjectBtn = document.getElementById('addSubjectBtn');
+        const subjectListEl = document.getElementById('subjectList');
+        const emptyStateEl = document.getElementById('emptyState');
+        const langToggle = document.getElementById('langToggle');
+        const langButtons = document.querySelectorAll('.lang-btn');
+        const sortButtons = document.querySelectorAll('.sort-btn');
+        const tableHeaders = document.querySelectorAll('th[data-sort]');
+        
+        // 图表实例
+        let scoreChart = null;
+        
+        // 切换语言
+        function switchLanguage(lang) {
+            currentLang = lang;
+            
+            // 更新所有文本内容
+            document.getElementById('app-title').textContent = translations[lang].appTitle;
+            document.getElementById('add-score-title').textContent = translations[lang].addScoreTitle;
+            document.getElementById('name-label').textContent = translations[lang].nameLabel;
+            document.getElementById('id-label').textContent = translations[lang].idLabel;
+            document.getElementById('subject-label').textContent = translations[lang].subjectLabel;
+            document.getElementById('score-label').textContent = translations[lang].scoreLabel;
+            document.getElementById('passing-label').textContent = translations[lang].passingLabel;
+            document.getElementById('add-btn-text').textContent = translations[lang].addBtnText;
+            document.getElementById('subject-mgmt-title').textContent = translations[lang].subjectMgmtTitle;
+            document.getElementById('new-subject-label').textContent = translations[lang].newSubjectLabel;
+            document.getElementById('max-score-label').textContent = translations[lang].maxScoreLabel;
+            document.getElementById('add-subject-btn-text').textContent = translations[lang].addSubjectBtnText;
+            document.getElementById('stats-title').textContent = translations[lang].statsTitle;
+            document.getElementById('total-label').textContent = translations[lang].totalLabel;
+            document.getElementById('passed-label').textContent = translations[lang].passedLabel;
+            document.getElementById('rate-label').textContent = translations[lang].rateLabel;
+            document.getElementById('average-label').textContent = translations[lang].averageLabel;
+            document.getElementById('score-list-title').textContent = translations[lang].scoreListTitle;
+            document.getElementById('sort-score-desc').textContent = translations[lang].sortScoreDesc;
+            document.getElementById('sort-score-asc').textContent = translations[lang].sortScoreAsc;
+            document.getElementById('sort-id').textContent = translations[lang].sortId;
+            document.getElementById('sort-name').textContent = translations[lang].sortName;
+            document.getElementById('export-btn-text').textContent = translations[lang].exportBtnText;
+            document.getElementById('clear-btn-text').textContent = translations[lang].clearBtnText;
+            document.getElementById('name-header').textContent = translations[lang].nameHeader;
+            document.getElementById('id-header').textContent = translations[lang].idHeader;
+            document.getElementById('subject-header').textContent = translations[lang].subjectHeader;
+            document.getElementById('score-header').textContent = translations[lang].scoreHeader;
+            document.getElementById('max-score-header').textContent = translations[lang].maxScoreHeader;
+            document.getElementById('status-header').textContent = translations[lang].statusHeader;
+            document.getElementById('action-header').textContent = translations[lang].actionHeader;
+            document.getElementById('empty-title').textContent = translations[lang].emptyTitle;
+            document.getElementById('empty-desc').textContent = translations[lang].emptyDesc;
+            document.getElementById('footer-text').textContent = translations[lang].footerText;
+            
+            // 更新语言切换器状态
+            langToggle.className = `lang-toggle lang-${lang}`;
+            
+            // 更新按钮状态
+            langButtons.forEach(btn => {
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // 更新科目下拉菜单和列表
+            updateSubjectSelect();
+            updateSubjectList();
+            
+            // 更新表格内容
+            updateTable();
+        }
+        
+        // 语言按钮事件
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                switchLanguage(lang);
+            });
+        });
+        
+        // 初始化学号下拉菜单 (1-34)
+        function initStudentIdSelect() {
+            studentIdSelect.innerHTML = `<option value="">${translations[currentLang].selectId}</option>`;
+            for (let i = 1; i <= 34; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                studentIdSelect.appendChild(option);
+            }
+        }
+        
+        // 更新科目下拉菜单
+        function updateSubjectSelect() {
+            subjectSelect.innerHTML = '';
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject.name;
+                option.textContent = `${subject.name} (${currentLang === 'simp' ? '满分' : '滿分'}: ${subject.maxScore})`;
+                subjectSelect.appendChild(option);
+            });
+        }
+        
+        // 更新科目列表显示
+        function updateSubjectList() {
+            subjectListEl.innerHTML = '';
+            
+            if (subjects.length === 0) {
+                subjectListEl.innerHTML = `<div style="text-align: center; color: #777; padding: 20px;">${translations[currentLang].noSubjects}</div>`;
+                return;
+            }
+            
+            subjects.forEach((subject, index) => {
+                const subjectItem = document.createElement('div');
+                subjectItem.className = 'subject-item';
+                subjectItem.innerHTML = `
+                    <span>${subject.name} (${currentLang === 'simp' ? '满分' : '滿分'}: ${subject.maxScore})</span>
+                    <span class="delete-subject" data-index="${index}">${translations[currentLang].delete}</span>
+                `;
+                subjectListEl.appendChild(subjectItem);
+            });
+            
+            // 添加删除科目的事件监听
+            document.querySelectorAll('.delete-subject').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteSubject(index);
+                });
+            });
+        }
+        
+        // 删除科目
+        function deleteSubject(index) {
+            if (confirm(`${translations[currentLang].confirmDeleteSubject} "${subjects[index].name}" 吗？`)) {
+                subjects.splice(index, 1);
+                updateSubjectSelect();
+                updateSubjectList();
+            }
+        }
+        
+        // 添加科目
+        addSubjectBtn.addEventListener('click', function() {
+            const name = newSubjectNameInput.value.trim();
+            const maxScore = parseInt(newSubjectMaxScoreInput.value);
+            
+            if (!name || isNaN(maxScore) || maxScore <= 0) {
+                alert(translations[currentLang].validSubject);
+                return;
+            }
+            
+            // 检查科目是否已存在
+            if (subjects.some(subject => subject.name === name)) {
+                alert(translations[currentLang].subjectExists);
+                return;
+            }
+            
+            // 添加新科目
+            subjects.push({ name, maxScore });
+            updateSubjectSelect();
+            updateSubjectList();
+            
+            // 清空输入框
+            newSubjectNameInput.value = '';
+            newSubjectMaxScoreInput.value = '100';
+        });
+        
+        // 添加成绩
+        addBtn.addEventListener('click', function() {
+            const name = studentNameInput.value.trim();
+            const id = studentIdSelect.value;
+            const subjectName = subjectSelect.value;
+            const score = parseInt(scoreInput.value);
+            const passingScore = parseInt(passingScoreInput.value);
+            
+            // 验证输入
+            if (!name || !id || !subjectName || isNaN(score) || isNaN(passingScore)) {
+                alert(translations[currentLang].completeInfo);
+                return;
+            }
+            
+            // 检查学号是否已使用
+            if (usedStudentIds.has(parseInt(id))) {
+                alert(translations[currentLang].idUsed);
+                return;
+            }
+            
+            // 获取科目信息
+            const subject = subjects.find(s => s.name === subjectName);
+            if (!subject) {
+                alert(translations[currentLang].subjectNotExist);
+                return;
+            }
+            
+            // 验证分数是否有效
+            if (score < 0 || score > subject.maxScore) {
+                alert(`${currentLang === 'simp' ? '分数' : '分數'}必须在0-${subject.maxScore}之间！`);
+                return;
+            }
+            
+            // 创建成绩对象
+            const scoreObj = {
+                name: name,
+                id: parseInt(id),
+                subject: subjectName,
+                maxScore: subject.maxScore,
+                score: score,
+                passingScore: passingScore,
+                passed: score >= passingScore
+            };
+            
+            // 添加到数组
+            scores.push(scoreObj);
+            usedStudentIds.add(parseInt(id));
+            
+            // 排序成绩
+            sortScores();
+            
+            // 更新表格和统计信息
+            updateTable();
+            updateStats();
+            updateChart();
+            
+            // 清空输入框
+            studentNameInput.value = '';
+            studentIdSelect.value = '';
+            scoreInput.value = '';
+            studentNameInput.focus();
+        });
+        
+        // 排序成绩
+        function sortScores() {
+            switch(currentSort) {
+                case 'score-desc':
+                    scores.sort((a, b) => b.score - a.score);
+                    break;
+                case 'score-asc':
+                    scores.sort((a, b) => a.score - b.score);
+                    break;
+                case 'id':
+                    scores.sort((a, b) => a.id - b.id);
+                    break;
+                case 'name':
+                    scores.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+            }
+        }
+        
+        // 更新表格
+        function updateTable() {
+            scoreTableBody.innerHTML = '';
+            
+            if (scores.length === 0) {
+                emptyStateEl.style.display = 'block';
+                return;
+            }
+            
+            emptyStateEl.style.display = 'none';
+            
+            scores.forEach((score, index) => {
+                const row = document.createElement('tr');
+                row.className = score.passed ? 'passed' : 'failed';
+                
+                row.innerHTML = `
+                    <td>${score.name}</td>
+                    <td>${score.id}</td>
+                    <td>${score.subject}</td>
+                    <td>${score.score}</td>
+                    <td>${score.maxScore}</td>
+                    <td>${score.passed ? translations[currentLang].passed : translations[currentLang].failed}</td>
+                    <td>
+                        <button onclick="deleteScore(${index})" class="btn-danger">${translations[currentLang].delete}</button>
+                    </td>
+                `;
+                
+                scoreTableBody.appendChild(row);
+            });
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            const total = scores.length;
+            const passed = scores.filter(score => score.passed).length;
+            const passRate = total > 0 ? ((passed / total) * 100).toFixed(1) : 0;
+            const average = total > 0 ? 
+                (scores.reduce((sum, score) => sum + score.score, 0) / total).toFixed(1) : 0;
+            
+            totalStudentsEl.textContent = total;
+            passedStudentsEl.textContent = passed;
+            passRateEl.textContent = `${passRate}%`;
+            averageScoreEl.textContent = average;
+        }
+        
+        // 更新图表
+        function updateChart() {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            // 销毁现有图表
+            if (scoreChart) {
+                scoreChart.destroy();
+            }
+            
+            // 如果没有数据，显示空状态
+            if (scores.length === 0) {
+                scoreChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [currentLang === 'simp' ? '暂无数据' : '暫無數據'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e9ecef']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                enabled: false
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+            
+            // 计算分数分布
+            const scoreRanges = [
+                { min: 0, max: 59, label: currentLang === 'simp' ? '不及格' : '不及格' },
+                { min: 60, max: 69, label: '60-69' },
+                { min: 70, max: 79, label: '70-79' },
+                { min: 80, max: 89, label: '80-89' },
+                { min: 90, max: 100, label: '90-100' }
+            ];
+            
+            const scoreCounts = scoreRanges.map(range => {
+                return scores.filter(score => score.score >= range.min && score.score <= range.max).length;
+            });
+            
+            const backgroundColors = [
+                '#e74a3b', // 红色 - 不及格
+                '#f6c23e', // 橙色
+                '#1cc88a', // 绿色
+                '#4e73df', // 蓝色
+                '#36b9cc'  // 青色
+            ];
+            
+            // 创建新图表
+            scoreChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: scoreRanges.map(range => range.label),
+                    datasets: [{
+                        data: scoreCounts,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: translations[currentLang].scoreDistribution
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 删除成绩
+        function deleteScore(index) {
+            if (confirm(translations[currentLang].confirmDeleteGrade)) {
+                const studentId = scores[index].id;
+                scores.splice(index, 1);
+                usedStudentIds.delete(studentId);
+                sortScores();
+                updateTable();
+                updateStats();
+                updateChart();
+            }
+        }
+        
+        // 排序按钮事件
+        sortButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const sortType = this.getAttribute('data-sort');
+                
+                // 更新按钮状态
+                sortButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 更新排序方式
+                currentSort = sortType;
+                
+                // 重新排序并更新表格
+                sortScores();
+                updateTable();
+            });
+        });
+        
+        // 表头排序事件
+        tableHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const sortType = this.getAttribute('data-sort');
+                
+                // 更新排序方式
+                currentSort = sortType;
+                
+                // 更新排序按钮状态
+                sortButtons.forEach(btn => {
+                    if (btn.getAttribute('data-sort') === sortType) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+                
+                // 重新排序并更新表格
+                sortScores();
+                updateTable();
+            });
+        });
+        
+        // 导出CSV
+        exportBtn.addEventListener('click', function() {
+            if (scores.length === 0) {
+                alert(translations[currentLang].noDataExport);
+                return;
+            }
+            
+            // CSV标题行
+            let csvContent = `${translations[currentLang].nameHeader},${translations[currentLang].idHeader},${translations[currentLang].subjectHeader},${translations[currentLang].scoreHeader},${translations[currentLang].maxScoreHeader},${translations[currentLang].statusHeader}\n`;
+            
+            // 添加数据行
+            scores.forEach(score => {
+                const status = score.passed ? translations[currentLang].passed : translations[currentLang].failed;
+                csvContent += `${score.name},${score.id},${score.subject},${score.score},${score.maxScore},${status}\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `grades_${new Date().toISOString().slice(0,10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+        
+        // 清空数据
+        clearBtn.addEventListener('click', function() {
+            if (confirm(translations[currentLang].confirmClearData)) {
+                scores = [];
+                usedStudentIds.clear();
+                sortScores();
+                updateTable();
+                updateStats();
+                updateChart();
+            }
+        });
+        
+        // 初始化
+        function init() {
+            initStudentIdSelect();
+            updateSubjectSelect();
+            updateSubjectList();
+            updateStats();
+            updateChart();
+            switchLanguage('simp');
+        }
+        
+        // 启动应用
+        init();
+    </script>
+</body>
+</html>
